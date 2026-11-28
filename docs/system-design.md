@@ -35,3 +35,40 @@ erDiagram
         bigint category_id FK "카테고리 ID"
     }
 ```
+
+## 4. User Flow (사용자 동작 흐름)
+
+### ① 식재료 등록 흐름
+```mermaid
+sequenceDiagram
+    actor User as 사용자
+    participant UI as React 등록 화면
+    participant API as Spring Boot API
+    participant DB as MariaDB
+
+    User->>UI: 식재료 정보 입력 후 [등록] 클릭
+    UI->>API: POST /api/foods (FoodCreateRequest JSON)
+    API->>API: 입력값 검증(@Valid) 및 categoryId 확인
+    API->>DB: INSERT INTO foods (...)
+    DB-->>API: 저장된 Food 반환
+    API->>API: 오늘 날짜 기준 expirationStatus 계산
+    API-->>UI: 201 Created (FoodResponse JSON)
+    UI-->>User: 식재료 목록에 새 항목 표시
+```
+
+### ② 유통기한 임박 식재료 조회 흐름
+```mermaid
+sequenceDiagram
+    actor User as 사용자
+    participant UI as React 대시보드
+    participant API as Spring Boot API
+    participant DB as MariaDB
+
+    User->>UI: 대시보드 접속 또는 [임박 식재료] 클릭
+    UI->>API: GET /api/foods/expiring
+    API->>DB: SELECT * FROM foods WHERE expiration_date BETWEEN 오늘 AND 오늘+3일
+    DB-->>API: 임박 식재료 목록 반환
+    API-->>UI: 200 OK (List<FoodResponse> JSON)
+    UI-->>User: 임박 식재료 카드 강조 표시
+```
+
