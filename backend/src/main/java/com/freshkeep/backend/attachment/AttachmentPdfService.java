@@ -1,0 +1,235 @@
+package com.freshkeep.backend.attachment;
+
+import com.freshkeep.backend.food.Food;
+import com.freshkeep.backend.food.FoodRepository;
+import com.freshkeep.backend.food.StorageLocation;
+import jakarta.persistence.EntityNotFoundException;
+
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
+import org.apache.pdfbox.pdmodel.font.PDType0Font;
+import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
+
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+@Service
+@Transactional(readOnly = true)
+public class AttachmentPdfService {
+
+    private final FoodRepository foodRepository;
+    private final AttachmentRepository attachmentRepository;
+
+    public AttachmentPdfService(
+            FoodRepository foodRepository,
+            AttachmentRepository attachmentRepository
+    ) {
+        this.foodRepository = foodRepository;
+        this.attachmentRepository = attachmentRepository;
+    }
+
+    public byte[] generateReport(Long foodId) {
+
+        Food food = foodRepository.findById(foodId)
+                .orElseThrow(() ->
+                        new EntityNotFoundException(
+                                "Food not found: " + foodId
+                        )
+                );
+
+        List<Attachment> attachments =
+                attachmentRepository.findByFoodId(foodId);
+
+        try (
+                PDDocument document = new PDDocument();
+                ByteArrayOutputStream outputStream =
+                        new ByteArrayOutputStream();
+                InputStream fontStream =
+                        new ClassPathResource(
+                                "fonts/Pretendard-Regular.ttf"
+                        ).getInputStream()
+        ) {
+
+            PDType0Font font =
+                    PDType0Font.load(document, fontStream);
+
+            // 첫 페이지: 식재료 정보
+            addFoodInfoPage(document, food, font);
+
+            // 다음 페이지들: 첨부 이미지
+            for (Attachment attachment : attachments) {
+                addImagePage(document, attachment, font);
+            }
+
+            document.save(outputStream);
+
+            return outputStream.toByteArray();
+
+        } catch (IOException e) {
+            throw new RuntimeException(
+                    "PDF report generation failed", e
+            );
+        }
+    }
+
+    private void addFoodInfoPage(
+            PDDocument document,
+            Food food,
+            PDType0Font font
+    ) throws IOException {
+
+        PDPage page = new PDPage(PDRectangle.A4);
+        document.addPage(page);
+
+        try (PDPageContentStream content =
+                     new PDPageContentStream(document, page)) {
+
+            addText(content, font, 24,
+                    50, 780, "FreshKeep");
+
+            addText(content, font, 16,
+                    50, 740, "식재료 정보 리포트");
+
+            content.moveTo(50, 720);
+            content.lineTo(545, 720);
+            content.stroke();
+
+            float y = 680;
+
+            y = addInfoRow(content, font, y,
+                    "식재료명", food.getName());
+
+            y = addInfoRow(content, font, y,
+                    "카테고리", food.getCategory().getName());
+
+            y = addInfoRow(content, font, y,
+                    "수량", food.getQuantity().toPlainString());
+
+            y = addInfoRow(content, font, y,
+                    "구매일", food.getPurchaseDate().toString());
+
+            y = addInfoRow(content, font, y,
+                    "유통기한", food.getExpirationDate().toString());
+
+            addInfoRow(content, font, y,
+                    "보관 장소", getStorageLocationName(
+                            food.getStorageLocation()
+                    ));
+
+            addText(content, font, 9,
+                    50, 40, "FreshKeep - 식재료 관리 서비스");
+        }
+    }
+
+    private float addInfoRow(
+            PDPageContentStream content,
+            PDType0Font font,
+            float y,
+            String label,
+            String value
+    ) throws IOException {
+
+        addText(content, font, 12, 60, y, label);
+        addText(content, font, 12, 180, y, value);
+
+        content.moveTo(50, y - 15);
+        content.lineTo(545, y - 15);
+        content.stroke();
+
+        return y - 55;
+    }
+
+    private void addImagePage(
+            PDDocument document,
+            Attachment attachment,
+            PDType0Font font
+    ) throws IOException {
+
+        Path imagePath = Path.of(attachment.getFilePath());
+
+        if (!Files.isRegularFile(imagePath)) {
+            throw new IOException(
+                    "Image file not found: " + imagePath
+            );
+        }
+
+        File imageFile = imagePath.toFile();
+
+        PDImageXObject image =
+                PDImageXObject.createFromFileByContent(
+                        imageFile, document
+                );
+
+        PDPage page = new PDPage(PDRectangle.A4);
+        document.addPage(page);
+
+        try (PDPageContentStream content =
+                     new PDPageContentStream(document, page)) {
+
+            addText(content, font, 16,
+                    50, 780, "첨부 이미지");
+
+            addText(content, font, 10,
+                    50, 755, attachment.getOriginalName());
+
+            float maxWidth = 495;
+            float maxHeight = 650;
+
+            float imageWidth = image.getWidth();
+            float imageHeight = image.getHeight();
+
+            float scale = Math.min(
+                    maxWidth / imageWidth,
+                    maxHeight / imageHeight
+            );
+
+            float drawWidth = imageWidth * scale;
+            float drawHeight = imageHeight * scale;
+
+            float x = (595 - drawWidth) / 2;
+            float y = 720 - drawHeight;
+
+            content.drawImage(
+                    image, x, y, drawWidth, drawHeight
+            );
+        }
+    }
+
+    private void addText(
+            PDPageContentStream content,
+            PDType0Font font,
+            float fontSize,
+            float x,
+            float y,
+            String text
+    ) throws IOException {
+
+        content.beginText();
+        content.setFont(font, fontSize);
+        content.newLineAtOffset(x, y);
+        content.showText(text);
+        content.endText();
+    }
+
+    private String getStorageLocationName(
+            StorageLocation location
+    ) {
+
+        return switch (location) {
+            case REFRIGERATED -> "냉장";
+            case FROZEN -> "냉동";
+            case ROOM_TEMPERATURE -> "실온";
+        };
+    }
+}
