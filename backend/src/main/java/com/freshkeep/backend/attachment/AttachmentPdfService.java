@@ -108,22 +108,37 @@ public class AttachmentPdfService {
             float y = 680;
 
             y = addInfoRow(content, font, y,
-                    "식재료명", food.getName());
+                    "식재료명", safeText(food.getName()));
 
             y = addInfoRow(content, font, y,
-                    "카테고리", food.getCategory().getName());
+                    "카테고리",
+                    food.getCategory() == null
+                            ? "-"
+                            : safeText(food.getCategory().getName()));
 
             y = addInfoRow(content, font, y,
-                    "수량", food.getQuantity().toPlainString());
+                    "수량",
+                    food.getQuantity() == null
+                            ? "-"
+                            : food.getQuantity().toPlainString());
 
             y = addInfoRow(content, font, y,
-                    "구매일", food.getPurchaseDate().toString());
+                    "구매일",
+                    food.getPurchaseDate() == null
+                            ? "-"
+                            : food.getPurchaseDate().toString());
 
             y = addInfoRow(content, font, y,
-                    "유통기한", food.getExpirationDate().toString());
+                    "유통기한",
+                    food.getExpirationDate() == null
+                            ? "-"
+                            : food.getExpirationDate().toString());
 
             addInfoRow(content, font, y,
-                    "보관 장소", getStorageLocationName(
+                    "보관 장소",
+                    food.getStorageLocation() == null
+                            ? "-"
+                            : getStorageLocationName(
                             food.getStorageLocation()
                     ));
 
@@ -158,10 +173,28 @@ public class AttachmentPdfService {
 
         Path imagePath = Path.of(attachment.getFilePath());
 
+        // 이미지 파일이 존재하지 않는 경우 안내 페이지 생성
         if (!Files.isRegularFile(imagePath)) {
-            throw new IOException(
-                    "Image file not found: " + imagePath
-            );
+
+            PDPage page = new PDPage(PDRectangle.A4);
+            document.addPage(page);
+
+            try (PDPageContentStream content =
+                         new PDPageContentStream(document, page)) {
+
+                addText(content, font, 16,
+                        50, 780, "첨부 이미지");
+
+                addText(content, font, 10,
+                        50, 750,
+                        safeText(attachment.getOriginalName()));
+
+                addText(content, font, 12,
+                        50, 700,
+                        "이미지 파일을 찾을 수 없습니다.");
+            }
+
+            return;
         }
 
         File imageFile = imagePath.toFile();
@@ -181,7 +214,8 @@ public class AttachmentPdfService {
                     50, 780, "첨부 이미지");
 
             addText(content, font, 10,
-                    50, 755, attachment.getOriginalName());
+                    50, 755,
+                    safeText(attachment.getOriginalName()));
 
             float maxWidth = 495;
             float maxHeight = 650;
@@ -197,8 +231,14 @@ public class AttachmentPdfService {
             float drawWidth = imageWidth * scale;
             float drawHeight = imageHeight * scale;
 
-            float x = (595 - drawWidth) / 2;
-            float y = 720 - drawHeight;
+            // A4 페이지 크기를 기준으로 이미지 배치
+            PDRectangle pageSize = page.getMediaBox();
+
+            float pageWidth = pageSize.getWidth();
+            float pageHeight = pageSize.getHeight();
+
+            float x = (pageWidth - drawWidth) / 2;
+            float y = pageHeight - 122 - drawHeight;
 
             content.drawImage(
                     image, x, y, drawWidth, drawHeight
@@ -218,8 +258,13 @@ public class AttachmentPdfService {
         content.beginText();
         content.setFont(font, fontSize);
         content.newLineAtOffset(x, y);
-        content.showText(text);
+        content.showText(safeText(text));
         content.endText();
+    }
+
+    // null 문자열 방지
+    private String safeText(String text) {
+        return text == null ? "-" : text;
     }
 
     private String getStorageLocationName(
