@@ -26,25 +26,21 @@ public class FoodController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    // 카테고리별, 보관위치별, 유통기한순 정렬
     @GetMapping
     public ResponseEntity<List<FoodResponse>> getAllFoods(@RequestParam(required = false) Long categoryId, @RequestParam(required = false) StorageLocation storageLocation, @RequestParam(required = false) String sort) {
         return ResponseEntity.ok(foodService.getAllFoods(categoryId, storageLocation, sort));
     }
 
-    // 이름 부분 검색: GET /api/foods/search?name=우유
     @GetMapping("/search")
     public ResponseEntity<List<FoodResponse>> searchFoods(@RequestParam String name) {
         return ResponseEntity.ok(foodService.searchFoods(name));
     }
 
-    // 유통기한 임박 조회 (3일 이내): GET /api/foods/expiring
     @GetMapping("/expiring")
     public ResponseEntity<List<FoodResponse>> getExpiringFoods() {
         return ResponseEntity.ok(foodService.getExpiringFoods());
     }
 
-    // 유통기한 만료 조회: GET /api/foods/expired
     @GetMapping("/expired")
     public ResponseEntity<List<FoodResponse>> getExpiredFoods() {
         return ResponseEntity.ok(foodService.getExpiredFoods());

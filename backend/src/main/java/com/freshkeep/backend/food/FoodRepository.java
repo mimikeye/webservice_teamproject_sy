@@ -7,21 +7,29 @@ import java.util.List;
 
 public interface FoodRepository extends JpaRepository<Food, Long> {
 
-    // 1. 이름 부분 검색
-    List<Food> findByNameContaining(String name);
+    List<Food> findByMemberIdAndNameContaining(Long memberId, String name);
 
-    // 2. 카테고리별 검색
-    List<Food> findByCategoryId(Long categoryId);
+    List<Food> findByMemberIdAndCategoryId(Long memberId, Long categoryId);
 
-    // 3. 보관 위치별 검색
-    List<Food> findByStorageLocation(StorageLocation storageLocation);
+    List<Food> findByMemberIdAndStorageLocation(
+            Long memberId,
+            StorageLocation storageLocation
+    );
 
-    // 4. 유통기한 임박 검색 (오늘 ~ 3일 뒤 사이)
-    List<Food> findByExpirationDateBetween(LocalDate startDate, LocalDate endDate);
+    List<Food> findByMemberIdAndExpirationDateBetween(
+            Long memberId,
+            LocalDate startDate,
+            LocalDate endDate
+    );
 
-    // 5. 유통기한 만료 검색 (오늘 이전)
-    List<Food> findByExpirationDateBefore(LocalDate date);
+    List<Food> findByMemberIdAndExpirationDateBefore(
+            Long memberId,
+            LocalDate date
+    );
 
-    // 6. 유통기한순 오름차순 정렬 조회
-    List<Food> findAllByOrderByExpirationDateAsc();
+    List<Food> findByMemberIdOrderByExpirationDateAsc(Long memberId);
+
+    List<Food> findByMemberId(Long memberId);
+
+    java.util.Optional<Food> findByIdAndMemberId(Long id, Long memberId);
 }
