@@ -3,8 +3,11 @@ package com.freshkeep.backend.attachment;
 import com.freshkeep.backend.attachment.dto.AttachmentResponse;
 import com.freshkeep.backend.food.Food;
 import com.freshkeep.backend.food.FoodRepository;
+import com.freshkeep.backend.member.Member;
+import com.freshkeep.backend.member.MemberRepository;
 import jakarta.persistence.EntityNotFoundException;
-
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -28,6 +31,7 @@ public class AttachmentService {
 
     private final AttachmentRepository attachmentRepository;
     private final FoodRepository foodRepository;
+    private final MemberRepository memberRepository;
 
     private static final String UPLOAD_DIR = "uploads";
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
@@ -37,20 +41,17 @@ public class AttachmentService {
 
     public AttachmentService(
             AttachmentRepository attachmentRepository,
-            FoodRepository foodRepository
+            FoodRepository foodRepository,
+            MemberRepository memberRepository
     ) {
         this.attachmentRepository = attachmentRepository;
         this.foodRepository = foodRepository;
+        this.memberRepository = memberRepository;
     }
 
-    // 첨부파일 업로드
     public Attachment uploadAttachment(Long foodId, MultipartFile file) {
 
-        Food food = foodRepository.findById(foodId)
-                .orElseThrow(() ->
-                        new EntityNotFoundException(
-                                "Food not found: " + foodId
-                        ));
+        Food food = findFood(foodId);
 
         validateFile(file);
 
@@ -63,7 +64,6 @@ public class AttachmentService {
 
             Files.createDirectories(uploadPath);
 
-            // 파일명에서 경로 정보를 제거
             String originalName = file.getOriginalFilename();
 
             if (originalName == null || originalName.isBlank()) {
@@ -82,10 +82,8 @@ public class AttachmentService {
 
             String extension = getExtension(originalName);
 
-            // 실제 파일 내용 검증
             validateImageContent(file, extension);
 
-            // 저장 파일명은 UUID로 생성
             String storedName = UUID.randomUUID() + extension;
 
             filePath = uploadPath.resolve(storedName);
@@ -103,13 +101,11 @@ public class AttachmentService {
                     file.getSize()
             );
 
-            // DB 저장 및 즉시 반영
             Attachment savedAttachment =
                     attachmentRepository.saveAndFlush(attachment);
 
             Path savedFilePath = filePath;
 
-            // DB 트랜잭션이 롤백되면 실제 파일도 정리
             TransactionSynchronizationManager.registerSynchronization(
                     new TransactionSynchronization() {
                         @Override
@@ -123,18 +119,24 @@ public class AttachmentService {
 
             return savedAttachment;
 
-        } catch (IOException | RuntimeException e) {
+        } catch (IOException e) {
 
-            // 파일 처리 또는 DB 저장 실패 시 파일 정리
             if (filePath != null) {
                 deleteFileQuietly(filePath);
             }
 
             throw new RuntimeException("File upload failed", e);
+
+        } catch (RuntimeException e) {
+
+            if (filePath != null) {
+                deleteFileQuietly(filePath);
+            }
+
+            throw e;
         }
     }
 
-    // 파일 기본 검증
     private void validateFile(MultipartFile file) {
 
         if (file == null || file.isEmpty()) {
@@ -158,7 +160,6 @@ public class AttachmentService {
         }
     }
 
-    // 파일 확장자 검증
     private String getExtension(String fileName) {
 
         if (fileName == null || !fileName.contains(".")) {
@@ -180,7 +181,6 @@ public class AttachmentService {
         return extension;
     }
 
-    // 실제 파일 내용과 확장자 및 MIME 타입 검증
     private void validateImageContent(
             MultipartFile file,
             String extension
@@ -237,15 +237,10 @@ public class AttachmentService {
         }
     }
 
-    // 첨부파일 목록 조회
     @Transactional(readOnly = true)
     public List<AttachmentResponse> getAttachments(Long foodId) {
 
-        if (!foodRepository.existsById(foodId)) {
-            throw new EntityNotFoundException(
-                    "Food not found: " + foodId
-            );
-        }
+        findFood(foodId);
 
         return attachmentRepository.findByFoodId(foodId)
                 .stream()
@@ -253,8 +248,9 @@ public class AttachmentService {
                 .toList();
     }
 
-    // 첨부파일 삭제
     public void deleteAttachment(Long foodId, Long attachmentId) {
+
+        findFood(foodId);
 
         Attachment attachment = attachmentRepository
                 .findByIdAndFoodId(attachmentId, foodId)
@@ -265,10 +261,8 @@ public class AttachmentService {
 
         Path filePath = Paths.get(attachment.getFilePath());
 
-        // 먼저 DB 삭제를 처리
         attachmentRepository.delete(attachment);
 
-        // DB 트랜잭션이 정상적으로 커밋된 후 실제 파일 삭제
         TransactionSynchronizationManager.registerSynchronization(
                 new TransactionSynchronization() {
                     @Override
@@ -281,7 +275,33 @@ public class AttachmentService {
         );
     }
 
-    // 파일 삭제 및 오류 기록
+    private Member findCurrentMember() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        String username = authentication.getName();
+
+        return memberRepository.findByUsername(username)
+                .orElseThrow(() ->
+                        new EntityNotFoundException(
+                                "Member not found: " + username
+                        )
+                );
+    }
+
+    private Food findFood(Long foodId) {
+
+        Long memberId = findCurrentMember().getId();
+
+        return foodRepository.findByIdAndMemberId(foodId, memberId)
+                .orElseThrow(() ->
+                        new EntityNotFoundException(
+                                "Food not found: " + foodId
+                        )
+                );
+    }
+
     private void deleteFileQuietly(Path filePath) {
 
         try {

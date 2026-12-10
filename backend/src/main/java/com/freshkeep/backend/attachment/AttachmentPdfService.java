@@ -3,6 +3,8 @@ package com.freshkeep.backend.attachment;
 import com.freshkeep.backend.food.Food;
 import com.freshkeep.backend.food.FoodRepository;
 import com.freshkeep.backend.food.StorageLocation;
+import com.freshkeep.backend.member.Member;
+import com.freshkeep.backend.member.MemberRepository;
 import jakarta.persistence.EntityNotFoundException;
 
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -13,6 +15,8 @@ import org.apache.pdfbox.pdmodel.font.PDType0Font;
 import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,23 +34,21 @@ public class AttachmentPdfService {
 
     private final FoodRepository foodRepository;
     private final AttachmentRepository attachmentRepository;
+    private final MemberRepository memberRepository;
 
     public AttachmentPdfService(
             FoodRepository foodRepository,
-            AttachmentRepository attachmentRepository
+            AttachmentRepository attachmentRepository,
+            MemberRepository memberRepository
     ) {
         this.foodRepository = foodRepository;
         this.attachmentRepository = attachmentRepository;
+        this.memberRepository = memberRepository;
     }
 
     public byte[] generateReport(Long foodId) {
 
-        Food food = foodRepository.findById(foodId)
-                .orElseThrow(() ->
-                        new EntityNotFoundException(
-                                "Food not found: " + foodId
-                        )
-                );
+        Food food = findFood(foodId);
 
         List<Attachment> attachments =
                 attachmentRepository.findByFoodId(foodId);
@@ -64,10 +66,8 @@ public class AttachmentPdfService {
             PDType0Font font =
                     PDType0Font.load(document, fontStream);
 
-            // 첫 페이지: 식재료 정보
             addFoodInfoPage(document, food, font);
 
-            // 다음 페이지들: 첨부 이미지
             for (Attachment attachment : attachments) {
                 addImagePage(document, attachment, font);
             }
@@ -81,6 +81,30 @@ public class AttachmentPdfService {
                     "PDF report generation failed", e
             );
         }
+    }
+
+    private Food findFood(Long foodId) {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        String username = authentication.getName();
+
+        Member member = memberRepository.findByUsername(username)
+                .orElseThrow(() ->
+                        new EntityNotFoundException(
+                                "Member not found: " + username
+                        )
+                );
+
+        return foodRepository.findByIdAndMemberId(
+                foodId,
+                member.getId()
+        ).orElseThrow(() ->
+                new EntityNotFoundException(
+                        "Food not found: " + foodId
+                )
+        );
     }
 
     private void addFoodInfoPage(
@@ -173,7 +197,6 @@ public class AttachmentPdfService {
 
         Path imagePath = Path.of(attachment.getFilePath());
 
-        // 이미지 파일이 존재하지 않는 경우 안내 페이지 생성
         if (!Files.isRegularFile(imagePath)) {
 
             PDPage page = new PDPage(PDRectangle.A4);
@@ -231,7 +254,6 @@ public class AttachmentPdfService {
             float drawWidth = imageWidth * scale;
             float drawHeight = imageHeight * scale;
 
-            // A4 페이지 크기를 기준으로 이미지 배치
             PDRectangle pageSize = page.getMediaBox();
 
             float pageWidth = pageSize.getWidth();
@@ -262,7 +284,6 @@ public class AttachmentPdfService {
         content.endText();
     }
 
-    // null 문자열 방지
     private String safeText(String text) {
         return text == null ? "-" : text;
     }
