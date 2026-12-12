@@ -1,3 +1,4 @@
+
 @import '@fontsource/pretendard/400.css';
 @import '@fontsource/pretendard/500.css';
 @import '@fontsource/pretendard/600.css';
@@ -6,13 +7,13 @@
 :root {
   font-family: 'Pretendard', sans-serif;
   color: #333333;
-  background: #FFFBEF;
+  background: #FEF9F2;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  --color-background: #FFFBEF;
+  --color-background: #FEF9F2;
   --color-primary: #4B7F52;
   --color-primary-dark: #355C3B;
   --color-primary-light: #EAF8CB;
