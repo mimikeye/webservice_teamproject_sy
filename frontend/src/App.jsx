@@ -1,77 +1,92 @@
 
-import { useState } from 'react'
-import Dashboard from './pages/Dashboard'
-import Inventory from './pages/Inventory'
-import { mockFoods } from './data/mockFoods'
-import './App.css'
+import { useState } from 'react';
+import {
+  House,
+  Refrigerator,
+  ShoppingBasket,
+  Bell,
+  LogOut,
+} from 'lucide-react';
+
+import Dashboard from './pages/Dashboard';
+import Inventory from './pages/Inventory';
+import { mockFoods } from './data/mockFoods';
+import './App.css';
 
 function App() {
-  const [activePage, setActivePage] = useState('dashboard')
-  const [foods, setFoods] = useState(mockFoods)
+  const [activePage, setActivePage] = useState('dashboard');
+  const [foods, setFoods] = useState(mockFoods);
+
+  const navigation = [
+    { id: 'dashboard', label: '홈', icon: House },
+    { id: 'inventory', label: '식재료 관리', icon: Refrigerator },
+    { id: 'shopping', label: '장보기', icon: ShoppingBasket },
+  ];
 
   return (
       <div className="app-container">
-        <aside className="sidebar">
-          <div className="brand">
-            <span className="brand-icon">🌿</span>
-            <span>FreshKeep</span>
-          </div>
+        <header className="top-header">
+          <button
+              className="brand"
+              onClick={() => setActivePage('dashboard')}
+              aria-label="FreshKeep 홈"
+          >
+            <img
+                src="/images/FreshKeep_logo.png"
+                alt="FreshKeep"
+                className="brand-wordmark"
+            />
+          </button>
 
-          <nav className="sidebar-nav">
-            <button
-                className={`nav-item ${
-                    activePage === 'dashboard' ? 'active' : ''
-                }`}
-                onClick={() => setActivePage('dashboard')}
-            >
-              <span className="nav-icon">⌂</span>
-              <span>홈</span>
-            </button>
-
-            <button
-                className={`nav-item ${
-                    activePage === 'inventory' ? 'active' : ''
-                }`}
-                onClick={() => setActivePage('inventory')}
-            >
-              <span className="nav-icon">▣</span>
-              <span>식재료 관리</span>
-            </button>
+          <nav className="top-navigation">
+            {navigation.map(({ id, label, icon: Icon }) => (
+                <button
+                    key={id}
+                    className={`nav-item ${activePage === id ? 'active' : ''}`}
+                    onClick={() => setActivePage(id)}
+                >
+                  <Icon size={18} strokeWidth={1.8} />
+                  <span>{label}</span>
+                </button>
+            ))}
           </nav>
 
-          <div className="sidebar-bottom">
-            <button className="nav-item">
-              <span className="nav-icon">⚙</span>
-              <span>설정</span>
+          <div className="header-actions">
+            <button
+                className="notification-button"
+                aria-label="알림"
+            >
+              <Bell size={20} strokeWidth={1.8} />
+            </button>
+
+            <span className="user-id">사용자</span>
+
+            <button className="logout-button">
+              <LogOut size={16} />
+              <span>로그아웃</span>
             </button>
           </div>
-        </aside>
+        </header>
 
         <main className="main-content">
-          <header className="header">
-            <div className="header-left">
-              <span className="header-label">FreshKeep</span>
-            </div>
-
-            <div className="header-right">
-              <button className="notification-button">♧</button>
-              <div className="profile">
-                <div className="profile-avatar">F</div>
-                <span>사용자</span>
-              </div>
-            </div>
-          </header>
-
           <section className="page-content">
-            {activePage === 'dashboard' ? (
+            {activePage === 'dashboard' && (
                 <Dashboard foods={foods} />
-            ) : (
+            )}
+
+            {activePage === 'inventory' && (
                 <Inventory foods={foods} setFoods={setFoods} />
+            )}
+
+            {activePage === 'shopping' && (
+                <div className="placeholder-page">
+                  장보기 페이지를 준비하고 있어요.
+                </div>
             )}
           </section>
         </main>
       </div>
-  )
+  );
 }
 
-export default App
+export default App;
