@@ -381,4 +381,42 @@ public class AttachmentService {
             e.printStackTrace();
         }
     }
+
+    // 식재료 삭제 시 연결된 첨부파일도 함께 삭제
+    public void deleteAttachmentsByFoodId(Long foodId) {
+
+        List<Attachment> attachments =
+                attachmentRepository.findByFoodId(foodId);
+
+        if (attachments.isEmpty()) {
+            return;
+        }
+
+        // DB에서 첨부파일 정보 삭제
+        attachmentRepository.deleteAll(attachments);
+
+        // 실제 파일 삭제 전에 DB 삭제를 먼저 반영
+        attachmentRepository.flush();
+
+        // 실제 파일 경로 저장
+        List<Path> filePaths = attachments.stream()
+                .map(attachment -> Paths.get(attachment.getFilePath()))
+                .toList();
+
+        // DB 트랜잭션이 정상적으로 커밋된 경우에만 실제 파일 삭제
+        TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+
+                    @Override
+                    public void afterCompletion(int status) {
+
+                        if (status == STATUS_COMMITTED) {
+                            for (Path filePath : filePaths) {
+                                deleteFileQuietly(filePath);
+                            }
+                        }
+                    }
+                }
+        );
+    }
 }

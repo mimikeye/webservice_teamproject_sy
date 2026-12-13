@@ -613,9 +613,49 @@ function Inventory({ foods, setFoods, categories = [] }) {
         }
     };
 
-    const handleExport = () => {
+    // PDF 내보내기
+    const handleExport = async (food) => {
         setOpenMenuId(null);
-        alert('PDF 내보내기 기능은 추후 연결 예정입니다.');
+
+        try {
+            const response = await fetch(
+                `${API_BASE_URL}/api/foods/${food.id}/report`,
+                {
+                    method: 'GET',
+                    credentials: 'include',
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error('PDF 다운로드에 실패했습니다.');
+            }
+
+            // PDF 응답인지 확인
+            const contentType = response.headers.get('Content-Type');
+
+            if (!contentType?.includes('application/pdf')) {
+                throw new Error('PDF 파일을 정상적으로 받지 못했습니다. 로그인을 확인해 주세요.');
+            }
+
+            const blob = await response.blob();
+            const downloadUrl = window.URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            link.href = downloadUrl;
+
+            const safeFileName = food.name.replace(/[\\/:*?"<>|]/g, '_');
+            link.download = `${safeFileName}_리포트.pdf`;
+
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            window.URL.revokeObjectURL(downloadUrl);
+
+        } catch (error) {
+            console.error('PDF 다운로드 오류:', error);
+            alert(error.message || 'PDF 다운로드 중 오류가 발생했습니다.');
+        }
     };
 
     const formatDate = (date) => {
@@ -858,9 +898,7 @@ function Inventory({ foods, setFoods, categories = [] }) {
 
                                         {openMenuId === food.id && (
                                             <div className="table-menu-dropdown">
-                                                <button
-                                                    onClick={handleExport}
-                                                >
+                                                <button onClick={() => handleExport(food)}>
                                                     <FileDown size={15} />
                                                     내보내기
                                                 </button>

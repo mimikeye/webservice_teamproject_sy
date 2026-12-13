@@ -1,4 +1,3 @@
-
 package com.freshkeep.backend.shopping;
 
 import com.freshkeep.backend.food.Food;
@@ -35,7 +34,6 @@ public class ShoppingItemService {
         this.memberRepository = memberRepository;
     }
 
-    // 장보기 목록 조회
     public List<ShoppingItemResponse> getAllItems() {
         Long memberId = findCurrentMember().getId();
 
@@ -46,10 +44,21 @@ public class ShoppingItemService {
                 .toList();
     }
 
-    // 장보기 항목 직접 추가
     @Transactional
     public ShoppingItemResponse createItem(ShoppingItemRequest request) {
         Member member = findCurrentMember();
+
+        String name = request.getName().trim();
+
+        var existingItem = shoppingItemRepository
+                .findFirstByMemberIdAndNameAndPurchasedFalseOrderByIdDesc(
+                        member.getId(),
+                        name
+                );
+
+        if (existingItem.isPresent()) {
+            return ShoppingItemResponse.from(existingItem.get());
+        }
 
         String reason = (request.getReason() == null
                 || request.getReason().isBlank())
@@ -57,7 +66,7 @@ public class ShoppingItemService {
                 : request.getReason();
 
         ShoppingItem item = new ShoppingItem(
-                request.getName(),
+                name,
                 reason,
                 false,
                 member
@@ -68,7 +77,6 @@ public class ShoppingItemService {
         );
     }
 
-    // 유통기한 만료 및 임박 식재료 장보기 목록에 추가
     @Transactional
     public List<ShoppingItemResponse> addFromExpiringAndExpiredFoods() {
         Member member = findCurrentMember();
@@ -112,7 +120,6 @@ public class ShoppingItemService {
         return addedItems;
     }
 
-    // 중복되지 않은 식재료만 추가
     private void addFoodIfNotExists(
             Food food,
             Long memberId,
@@ -137,7 +144,6 @@ public class ShoppingItemService {
         }
     }
 
-    // 구매 완료 상태 변경
     @Transactional
     public ShoppingItemResponse togglePurchased(Long id) {
         Long memberId = findCurrentMember().getId();
@@ -155,7 +161,6 @@ public class ShoppingItemService {
         return ShoppingItemResponse.from(item);
     }
 
-    // 장보기 항목 삭제
     @Transactional
     public void deleteItem(Long id) {
         Long memberId = findCurrentMember().getId();
@@ -171,7 +176,6 @@ public class ShoppingItemService {
         shoppingItemRepository.delete(item);
     }
 
-    // 현재 로그인한 회원 조회
     private Member findCurrentMember() {
         Authentication authentication =
                 SecurityContextHolder.getContext().getAuthentication();

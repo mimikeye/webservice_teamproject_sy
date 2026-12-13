@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
     Plus,
     ShoppingBasket,
@@ -48,6 +48,12 @@ function Shopping({ foods = [] }) {
     const [newItem, setNewItem] = useState('');
     const [isLoading, setIsLoading] = useState(true);
 
+    // 중복 추가 요청 방지용 잠금
+    const isAddingRef = useRef(false);
+
+    // 한글 입력 조합 상태 확인
+    const isComposingRef = useRef(false);
+
     // 백엔드에서 장보기 목록 조회
     const fetchCartItems = async () => {
         try {
@@ -94,20 +100,30 @@ function Shopping({ foods = [] }) {
         (item) => item.completed
     ).length;
 
+    // 이름 중복 검사
+    const isDuplicateItem = (name) => {
+        const normalizedName = name.trim().toLowerCase();
+
+        return cartItems.some(
+            (item) =>
+                item.name?.trim().toLowerCase() === normalizedName &&
+                !item.completed
+        );
+    };
+
     // 장보기 항목 추가
     const addToCart = async (food) => {
         const name = food.name?.trim();
 
-        if (!name) return;
+        if (!name || isAddingRef.current) return;
 
-        const alreadyExists = cartItems.some(
-            (item) => item.name === name && !item.completed
-        );
-
-        if (alreadyExists) {
+        if (isDuplicateItem(name)) {
             alert('이미 장보기 목록에 추가된 항목입니다.');
             return;
         }
+
+        // 요청이 끝날 때까지 다른 추가 요청 차단
+        isAddingRef.current = true;
 
         const reason =
             food.reason ||
@@ -140,28 +156,52 @@ function Shopping({ foods = [] }) {
 
             const savedItem = await response.json();
 
-            setCartItems((prev) => [
-                ...prev,
-                convertShoppingItem(savedItem),
-            ]);
+            setCartItems((prev) => {
+                // 서버에서 기존 항목을 반환했을 때도 화면 중복 방지
+                const alreadyAdded = prev.some(
+                    (item) => item.id === savedItem.id
+                );
+
+                if (alreadyAdded) return prev;
+
+                return [
+                    ...prev,
+                    convertShoppingItem(savedItem),
+                ];
+            });
+
         } catch (error) {
             console.error('장보기 항목 추가 오류:', error);
             alert(error.message);
+        } finally {
+            // 성공 또는 실패 후 잠금 해제
+            isAddingRef.current = false;
         }
     };
 
     // 직접 입력한 항목 추가
     const addManualItem = async () => {
+        // 한글 입력 조합 중이거나 다른 요청이 진행 중이면 중단
+        if (isComposingRef.current || isAddingRef.current) return;
+
         const name = newItem.trim();
 
         if (!name) return;
+
+        // 중복 여부 먼저 확인
+        if (isDuplicateItem(name)) {
+            setNewItem('');
+            alert('이미 장보기 목록에 추가된 항목입니다.');
+            return;
+        }
+
+        // 입력창 초기화
+        setNewItem('');
 
         await addToCart({
             name,
             categoryName: '직접 추가',
         });
-
-        setNewItem('');
     };
 
     // 구매 완료 상태 변경
@@ -244,8 +284,23 @@ function Shopping({ foods = [] }) {
                         type="text"
                         value={newItem}
                         onChange={(e) => setNewItem(e.target.value)}
+                        onCompositionStart={() => {
+                            isComposingRef.current = true;
+                        }}
+                        onCompositionEnd={(e) => {
+                            isComposingRef.current = false;
+                            setNewItem(e.currentTarget.value);
+                        }}
                         onKeyDown={(e) => {
+                            if (
+                                e.nativeEvent.isComposing ||
+                                e.nativeEvent.keyCode === 229
+                            ) {
+                                return;
+                            }
+
                             if (e.key === 'Enter') {
+                                e.preventDefault();
                                 addManualItem();
                             }
                         }}
@@ -256,6 +311,7 @@ function Shopping({ foods = [] }) {
                     <button
                         type="button"
                         onClick={addManualItem}
+                        disabled={isAddingRef.current}
                     >
                         <Plus size={17} />
                         추가

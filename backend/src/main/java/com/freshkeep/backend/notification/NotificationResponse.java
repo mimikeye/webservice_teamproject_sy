@@ -8,12 +8,20 @@ public class NotificationResponse {
     private int totalCount;
     private int expiredCount;
     private int expiringCount;
+    private int unreadCount;
     private List<NotificationItem> notifications;
 
-    public NotificationResponse(int totalCount, int expiredCount, int expiringCount, List<NotificationItem> notifications) {
+    public NotificationResponse(
+            int totalCount,
+            int expiredCount,
+            int expiringCount,
+            int unreadCount,
+            List<NotificationItem> notifications
+    ) {
         this.totalCount = totalCount;
         this.expiredCount = expiredCount;
         this.expiringCount = expiringCount;
+        this.unreadCount = unreadCount;
         this.notifications = notifications;
     }
 
@@ -29,25 +37,40 @@ public class NotificationResponse {
         return expiringCount;
     }
 
+    public int getUnreadCount() {
+        return unreadCount;
+    }
+
     public List<NotificationItem> getNotifications() {
         return notifications;
     }
 
     public static class NotificationItem {
+
         private Long foodId;
         private String foodName;
         private LocalDate expirationDate;
         private long dDay;
-        private String status;   // "EXPIRED" 또는 "EXPIRING_SOON"
+        private String status;
         private String message;
+        private boolean read;
 
-        public NotificationItem(Long foodId, String foodName, LocalDate expirationDate, long dDay, String status, String message) {
+        public NotificationItem(
+                Long foodId,
+                String foodName,
+                LocalDate expirationDate,
+                long dDay,
+                String status,
+                String message,
+                boolean read
+        ) {
             this.foodId = foodId;
             this.foodName = foodName;
             this.expirationDate = expirationDate;
             this.dDay = dDay;
             this.status = status;
             this.message = message;
+            this.read = read;
         }
 
         public Long getFoodId() {
@@ -72,6 +95,10 @@ public class NotificationResponse {
 
         public String getMessage() {
             return message;
+        }
+
+        public boolean isRead() {
+            return read;
         }
     }
 }

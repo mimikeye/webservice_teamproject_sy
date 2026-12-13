@@ -6,6 +6,7 @@ import com.freshkeep.backend.food.dto.FoodRequest;
 import com.freshkeep.backend.food.dto.FoodResponse;
 import com.freshkeep.backend.member.Member;
 import com.freshkeep.backend.member.MemberRepository;
+import com.freshkeep.backend.attachment.AttachmentService;
 
 import jakarta.persistence.EntityNotFoundException;
 
@@ -24,15 +25,18 @@ public class FoodService {
     private final FoodRepository foodRepository;
     private final CategoryRepository categoryRepository;
     private final MemberRepository memberRepository;
+    private final AttachmentService attachmentService;
 
     public FoodService(
             FoodRepository foodRepository,
             CategoryRepository categoryRepository,
-            MemberRepository memberRepository
+            MemberRepository memberRepository,
+            AttachmentService attachmentService
     ) {
         this.foodRepository = foodRepository;
         this.categoryRepository = categoryRepository;
         this.memberRepository = memberRepository;
+        this.attachmentService = attachmentService;
     }
 
     // 식재료 등록
@@ -110,7 +114,10 @@ public class FoodService {
     }
 
     public void deleteFood(Long foodId) {
+
         Food food = findFood(foodId);
+
+        attachmentService.deleteAttachmentsByFoodId(foodId);
 
         foodRepository.delete(food);
     }

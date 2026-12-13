@@ -15,6 +15,11 @@ public interface ShoppingItemRepository
             String name
     );
 
+    Optional<ShoppingItem> findFirstByMemberIdAndNameAndPurchasedFalseOrderByIdDesc(
+            Long memberId,
+            String name
+    );
+
     Optional<ShoppingItem> findByIdAndMemberId(
             Long id,
             Long memberId
