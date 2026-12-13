@@ -26,6 +26,9 @@ function App() {
   const [showExpiryAlert, setShowExpiryAlert] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
+  // 현재 로그인한 사용자 이름
+  const [username, setUsername] = useState('');
+
   const navigation = [
     { id: 'dashboard', label: '홈', icon: House },
     { id: 'inventory', label: '식재료 관리', icon: Refrigerator },
@@ -33,10 +36,14 @@ function App() {
   ];
 
   // 로그인 성공 후 백엔드 데이터 불러오기
-  const loadInitialData = async () => {
+  const loadInitialData = async (userData) => {
     setIsLoading(true);
 
     try {
+      if (!userData?.username) {
+        throw new Error('로그인 사용자 정보를 확인하지 못했습니다.');
+      }
+
       const [foodsResponse, categoriesResponse] = await Promise.all([
         fetch(`${API_BASE_URL}/api/foods`, {
           method: 'GET',
@@ -61,6 +68,10 @@ function App() {
 
       setFoods(foodsData);
       setCategories(categoriesData);
+
+      // 실제 로그인한 사용자 이름 저장
+      setUsername(userData.username);
+
       setActivePage('dashboard');
 
     } catch (error) {
@@ -85,6 +96,7 @@ function App() {
 
       setFoods([]);
       setCategories([]);
+      setUsername('');
       setShowExpiryAlert(false);
       setActivePage('landing');
 
@@ -181,7 +193,10 @@ function App() {
               <Bell size={20} strokeWidth={1.8} />
             </button>
 
-            <span className="user-id">사용자</span>
+            {/* 실제 로그인한 사용자 이름 */}
+            <span className="user-id">
+                        {username}
+                    </span>
 
             <button
                 className="logout-button"
@@ -199,7 +214,11 @@ function App() {
           <section className="page-content">
 
             {activePage === 'dashboard' && (
-                <Dashboard foods={foods} />
+                <Dashboard
+                    foods={foods}
+                    username={username}
+                    onGoInventory={() => setActivePage('inventory')}
+                />
             )}
 
             {activePage === 'inventory' && (

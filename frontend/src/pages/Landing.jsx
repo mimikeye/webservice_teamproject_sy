@@ -44,7 +44,7 @@ function Landing({ onLogin, onSignup, initialShowLogin = false }) {
 
             console.log('로그인 성공:', userData);
 
-            onLogin();
+            onLogin(userData);
 
         } catch (error) {
             console.error('로그인 오류:', error);

@@ -5,11 +5,13 @@ import {
     CalendarDays,
     ImagePlus
 } from 'lucide-react';
+
 import './Dashboard.css';
 
 const API_BASE_URL = 'http://localhost:8080';
 
-function Dashboard({ foods }) {
+function Dashboard({ foods, username, onGoInventory }) {
+
     // 홈 화면에 있는 동안 페이지 스크롤 잠그기
     useEffect(() => {
         document.documentElement.classList.add('no-scroll');
@@ -58,11 +60,13 @@ function Dashboard({ foods }) {
                             food.id,
                             attachments.length > 0 ? attachments[0] : null,
                         ];
+
                     } catch (error) {
                         console.error(
                             `식재료 ${food.id} 사진 조회 오류:`,
                             error
                         );
+
                         return [food.id, null];
                     }
                 })
@@ -71,9 +75,7 @@ function Dashboard({ foods }) {
             if (!cancelled) {
                 setFoodPhotos((prev) => ({
                     ...prev,
-                    ...Object.fromEntries(
-                        results.filter(Boolean)
-                    ),
+                    ...Object.fromEntries(results.filter(Boolean)),
                 }));
             }
         };
@@ -169,7 +171,7 @@ function Dashboard({ foods }) {
 
                 <section className="dashboard-heading">
                     <h1>
-                        안녕하세요, <span>mseyoung</span>님
+                        안녕하세요, <span>{username || '사용자'}</span>님
                     </h1>
 
                     <p>
@@ -199,7 +201,11 @@ function Dashboard({ foods }) {
                     <div className="expiration-heading">
                         <h2>유통기한 임박 · 만료 식재료</h2>
 
-                        <button className="view-all-button">
+                        <button
+                            type="button"
+                            className="view-all-button"
+                            onClick={onGoInventory}
+                        >
                             전체보기 <ArrowRight size={19} />
                         </button>
                     </div>
@@ -242,7 +248,11 @@ function Dashboard({ foods }) {
                                         ) : null}
 
                                         {!photoUrl && (
-                                            <ImagePlus size={23} color="#A5AAA0" strokeWidth={1.8} />
+                                            <ImagePlus
+                                                size={23}
+                                                color="#A5AAA0"
+                                                strokeWidth={1.8}
+                                            />
                                         )}
                                     </div>
 
