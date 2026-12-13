@@ -1,5 +1,5 @@
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
     Plus,
     ShoppingBasket,
@@ -8,13 +8,19 @@ import {
 } from 'lucide-react';
 import './Shopping.css';
 
+const API_BASE_URL = 'http://localhost:8080';
+
+// 유통기한까지 남은 날짜 계산
 function getDateInfo(expirationDate) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
     const [year, month, day] = expirationDate.split('-').map(Number);
     const expiration = new Date(year, month - 1, day);
-    const diff = Math.ceil((expiration - today) / (1000 * 60 * 60 * 24));
+
+    const diff = Math.ceil(
+        (expiration - today) / (1000 * 60 * 60 * 24)
+    );
 
     if (diff < 0) {
         return { label: '만료', type: 'expired', days: diff };
@@ -27,13 +33,55 @@ function getDateInfo(expirationDate) {
     return { label: `D-${diff}`, type: 'soon', days: diff };
 }
 
+// 백엔드 응답을 프론트엔드 형식으로 변환
+function convertShoppingItem(item) {
+    return {
+        id: item.id,
+        name: item.name,
+        category: item.reason || '직접 추가',
+        completed: item.purchased,
+    };
+}
+
 function Shopping({ foods = [] }) {
     const [cartItems, setCartItems] = useState([]);
     const [newItem, setNewItem] = useState('');
+    const [isLoading, setIsLoading] = useState(true);
+
+    // 백엔드에서 장보기 목록 조회
+    const fetchCartItems = async () => {
+        try {
+            const response = await fetch(
+                `${API_BASE_URL}/api/shopping-items`,
+                {
+                    method: 'GET',
+                    credentials: 'include',
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error('장보기 목록을 불러오지 못했습니다.');
+            }
+
+            const data = await response.json();
+
+            setCartItems(data.map(convertShoppingItem));
+        } catch (error) {
+            console.error('장보기 목록 조회 오류:', error);
+            alert(error.message);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchCartItems();
+    }, []);
 
     // 유통기한이 지났거나 3일 이내로 임박한 식재료 추천
     const recommendedFoods = useMemo(() => {
         return foods
+            .filter((food) => food.expirationDate)
             .map((food) => ({
                 ...food,
                 dateInfo: getDateInfo(food.expirationDate),
@@ -42,44 +90,136 @@ function Shopping({ foods = [] }) {
             .sort((a, b) => a.dateInfo.days - b.dateInfo.days);
     }, [foods]);
 
-    const completedCount = cartItems.filter((item) => item.completed).length;
+    const completedCount = cartItems.filter(
+        (item) => item.completed
+    ).length;
 
-    const addToCart = (food) => {
-        setCartItems((prev) => [
-            ...prev,
-            {
-                id: `${food.id ?? 'manual'}-${Date.now()}`,
-                name: food.name,
-                category: food.category || '직접 추가',
-                completed: false,
-            },
-        ]);
+    // 장보기 항목 추가
+    const addToCart = async (food) => {
+        const name = food.name?.trim();
+
+        if (!name) return;
+
+        const alreadyExists = cartItems.some(
+            (item) => item.name === name && !item.completed
+        );
+
+        if (alreadyExists) {
+            alert('이미 장보기 목록에 추가된 항목입니다.');
+            return;
+        }
+
+        const reason =
+            food.reason ||
+            food.categoryName ||
+            food.category ||
+            '직접 추가';
+
+        try {
+            const response = await fetch(
+                `${API_BASE_URL}/api/shopping-items`,
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        name,
+                        reason,
+                    }),
+                }
+            );
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(
+                    errorText || '장보기 항목 추가에 실패했습니다.'
+                );
+            }
+
+            const savedItem = await response.json();
+
+            setCartItems((prev) => [
+                ...prev,
+                convertShoppingItem(savedItem),
+            ]);
+        } catch (error) {
+            console.error('장보기 항목 추가 오류:', error);
+            alert(error.message);
+        }
     };
 
-    const addManualItem = () => {
+    // 직접 입력한 항목 추가
+    const addManualItem = async () => {
         const name = newItem.trim();
 
         if (!name) return;
 
-        addToCart({ name, category: '직접 추가' });
+        await addToCart({
+            name,
+            categoryName: '직접 추가',
+        });
+
         setNewItem('');
     };
 
-    const toggleComplete = (id) => {
-        setCartItems((prev) =>
-            prev.map((item) =>
-                item.id === id
-                    ? { ...item, completed: !item.completed }
-                    : item
-            )
-        );
+    // 구매 완료 상태 변경
+    const toggleComplete = async (id) => {
+        try {
+            const response = await fetch(
+                `${API_BASE_URL}/api/shopping-items/${id}/toggle`,
+                {
+                    method: 'PATCH',
+                    credentials: 'include',
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error('구매 상태 변경에 실패했습니다.');
+            }
+
+            const updatedItem = await response.json();
+
+            setCartItems((prev) =>
+                prev.map((item) =>
+                    item.id === id
+                        ? convertShoppingItem(updatedItem)
+                        : item
+                )
+            );
+        } catch (error) {
+            console.error('구매 상태 변경 오류:', error);
+            alert(error.message);
+        }
     };
 
-    const removeItem = (id) => {
-        setCartItems((prev) => prev.filter((item) => item.id !== id));
+    // 장보기 항목 삭제
+    const removeItem = async (id) => {
+        try {
+            const response = await fetch(
+                `${API_BASE_URL}/api/shopping-items/${id}`,
+                {
+                    method: 'DELETE',
+                    credentials: 'include',
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error('장보기 항목 삭제에 실패했습니다.');
+            }
+
+            setCartItems((prev) =>
+                prev.filter((item) => item.id !== id)
+            );
+        } catch (error) {
+            console.error('장보기 항목 삭제 오류:', error);
+            alert(error.message);
+        }
     };
 
     const today = new Date();
+
     const formattedDate = new Intl.DateTimeFormat('ko-KR', {
         year: 'numeric',
         month: 'long',
@@ -105,12 +245,18 @@ function Shopping({ foods = [] }) {
                         value={newItem}
                         onChange={(e) => setNewItem(e.target.value)}
                         onKeyDown={(e) => {
-                            if (e.key === 'Enter') addManualItem();
+                            if (e.key === 'Enter') {
+                                addManualItem();
+                            }
                         }}
                         placeholder="직접 추가"
                         aria-label="장보기 항목 입력"
                     />
-                    <button type="button" onClick={addManualItem}>
+
+                    <button
+                        type="button"
+                        onClick={addManualItem}
+                    >
                         <Plus size={17} />
                         추가
                     </button>
@@ -130,24 +276,39 @@ function Shopping({ foods = [] }) {
                     {recommendedFoods.length > 0 ? (
                         <div className="recommend-list">
                             {recommendedFoods.map((food) => (
-                                <div className="recommend-item" key={food.id}>
+                                <div
+                                    className="recommend-item"
+                                    key={food.id}
+                                >
                                     <div className="recommend-item-info">
                                         <div className="recommend-item-icon">
-                                            <span>{food.name.slice(0, 1)}</span>
+                                            <span>
+                                                {food.name.slice(0, 1)}
+                                            </span>
                                         </div>
 
                                         <div className="recommend-item-text">
                                             <strong>{food.name}</strong>
-                                            <span className={`expiry-tag ${food.dateInfo.type}`}>
-                        {food.dateInfo.label}
-                      </span>
+
+                                            <span
+                                                className={`expiry-tag ${food.dateInfo.type}`}
+                                            >
+                                                {food.dateInfo.label}
+                                            </span>
                                         </div>
                                     </div>
 
                                     <button
                                         type="button"
                                         className="add-to-cart-button"
-                                        onClick={() => addToCart(food)}
+                                        onClick={() =>
+                                            addToCart({
+                                                ...food,
+                                                reason: food.dateInfo.days < 0
+                                                    ? '유통기한 만료'
+                                                    : '유통기한 임박',
+                                            })
+                                        }
                                     >
                                         담기
                                     </button>
@@ -165,12 +326,18 @@ function Shopping({ foods = [] }) {
                 <section className="shopping-receipt">
                     <div className="receipt-header">
                         <h2>FreshKeep</h2>
-                        <p>SHOPPING RECEIPT · {formattedDate}</p>
+                        <p>
+                            SHOPPING RECEIPT · {formattedDate}
+                        </p>
                     </div>
 
                     <div className="receipt-divider" />
 
-                    {cartItems.length > 0 ? (
+                    {isLoading ? (
+                        <div className="shopping-empty-cart">
+                            <p>장보기 목록을 불러오는 중입니다.</p>
+                        </div>
+                    ) : cartItems.length > 0 ? (
                         <>
                             <div className="receipt-list">
                                 {cartItems.map((item) => (
@@ -185,25 +352,36 @@ function Shopping({ foods = [] }) {
                                             className={`receipt-check ${
                                                 item.completed ? 'checked' : ''
                                             }`}
-                                            onClick={() => toggleComplete(item.id)}
+                                            onClick={() =>
+                                                toggleComplete(item.id)
+                                            }
                                             aria-label={
-                                                item.completed ? '완료 취소' : '완료 처리'
+                                                item.completed
+                                                    ? '완료 취소'
+                                                    : '완료 처리'
                                             }
                                         >
-                                            {item.completed && <Check size={14} />}
+                                            {item.completed && (
+                                                <Check size={14} />
+                                            )}
                                         </button>
 
                                         <div className="receipt-item-info">
-                                            <span className="receipt-item-name">{item.name}</span>
+                                            <span className="receipt-item-name">
+                                                {item.name}
+                                            </span>
+
                                             <span className="receipt-item-category">
-                        {item.category}
-                      </span>
+                                                {item.category}
+                                            </span>
                                         </div>
 
                                         <button
                                             type="button"
                                             className="receipt-delete"
-                                            onClick={() => removeItem(item.id)}
+                                            onClick={() =>
+                                                removeItem(item.id)
+                                            }
                                             aria-label={`${item.name} 삭제`}
                                         >
                                             <Trash2 size={16} />
@@ -213,15 +391,24 @@ function Shopping({ foods = [] }) {
                             </div>
 
                             <div className="receipt-footer">
-                                <span>총 {cartItems.length}개 항목</span>
-                                <strong>{completedCount}개 완료</strong>
+                                <span>
+                                    총 {cartItems.length}개 항목
+                                </span>
+                                <strong>
+                                    {completedCount}개 완료
+                                </strong>
                             </div>
                         </>
                     ) : (
                         <div className="shopping-empty-cart">
-                            <ShoppingBasket size={38} strokeWidth={1.4} />
+                            <ShoppingBasket
+                                size={38}
+                                strokeWidth={1.4}
+                            />
                             <p>담긴 항목이 없어요.</p>
-                            <span>왼쪽 추천 목록에서 필요한 식재료를 담아보세요.</span>
+                            <span>
+                                왼쪽 추천 목록에서 필요한 식재료를 담아보세요.
+                            </span>
                         </div>
                     )}
                 </section>

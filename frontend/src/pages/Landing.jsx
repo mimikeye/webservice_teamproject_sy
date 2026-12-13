@@ -4,10 +4,54 @@ import './Landing.css';
 
 function Landing({ onLogin, onSignup, initialShowLogin = false }) {
     const [showLogin, setShowLogin] = useState(initialShowLogin);
+    const [username, setUsername] = useState('');
+    const [password, setPassword] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const handleLogin = (e) => {
+    const handleLogin = async (e) => {
         e.preventDefault();
-        onLogin();
+
+        setIsSubmitting(true);
+
+        try {
+            const loginData = new URLSearchParams();
+            loginData.append('username', username);
+            loginData.append('password', password);
+
+            const response = await fetch('http://localhost:8080/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                credentials: 'include',
+                body: loginData.toString(),
+            });
+
+            // 로그인 후 실제 세션 인증 여부 확인
+            const meResponse = await fetch(
+                'http://localhost:8080/api/members/me',
+                {
+                    method: 'GET',
+                    credentials: 'include',
+                }
+            );
+
+            if (!meResponse.ok) {
+                throw new Error('아이디 또는 비밀번호를 확인해 주세요.');
+            }
+
+            const userData = await meResponse.json();
+
+            console.log('로그인 성공:', userData);
+
+            onLogin();
+
+        } catch (error) {
+            console.error('로그인 오류:', error);
+            alert(error.message || '로그인에 실패했습니다.');
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (
@@ -68,12 +112,13 @@ function Landing({ onLogin, onSignup, initialShowLogin = false }) {
                     /* 로그인 화면 */
                     <section className="login-panel">
 
-
                         <form className="login-form" onSubmit={handleLogin}>
                             <input
                                 type="text"
                                 placeholder="아이디를 입력하세요"
                                 autoComplete="username"
+                                value={username}
+                                onChange={(e) => setUsername(e.target.value)}
                                 required
                             />
 
@@ -81,11 +126,13 @@ function Landing({ onLogin, onSignup, initialShowLogin = false }) {
                                 type="password"
                                 placeholder="비밀번호를 입력하세요"
                                 autoComplete="current-password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
                                 required
                             />
 
-                            <button type="submit">
-                                로그인
+                            <button type="submit" disabled={isSubmitting}>
+                                {isSubmitting ? '로그인 중...' : '로그인'}
                             </button>
                         </form>
 

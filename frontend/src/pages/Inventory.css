@@ -270,11 +270,23 @@
 }
 
 .table-food-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 52px;
     height: 52px;
-    flex-shrink: 0;
+    flex: 0 0 52px;
+    padding: 0;
+    box-sizing: border-box;
     border-radius: 12px;
     background-color: #E8E6DF;
+    color: #A5AAA0;
+    line-height: 0;
+}
+
+.table-food-placeholder svg {
+    display: block;
+    flex-shrink: 0;
 }
 
 .table-food strong {
@@ -1152,5 +1164,24 @@
     .detail-info-row {
         min-height: 40px;
     }
+}
+
+/* 식재료 관리 메뉴 드롭다운 잘림 방지 */
+.inventory-table-wrapper {
+    overflow: visible !important;
+}
+
+.table-menu {
+    position: relative;
+    overflow: visible;
+}
+
+.table-menu-dropdown {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 8px);
+    top: auto;
+    z-index: 1000;
+    min-width: 140px;
 }
 

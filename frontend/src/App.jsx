@@ -15,13 +15,16 @@ import Inventory from './pages/Inventory';
 import Shopping from './pages/Shopping';
 import ExpiryAlert from './pages/ExpiryAlert';
 
-import { mockFoods } from './data/mockFoods';
 import './App.css';
+
+const API_BASE_URL = 'http://localhost:8080';
 
 function App() {
   const [activePage, setActivePage] = useState('landing');
-  const [foods, setFoods] = useState(mockFoods);
+  const [foods, setFoods] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [showExpiryAlert, setShowExpiryAlert] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const navigation = [
     { id: 'dashboard', label: '홈', icon: House },
@@ -29,17 +32,73 @@ function App() {
     { id: 'shopping', label: '장보기', icon: ShoppingBasket },
   ];
 
+  // 로그인 성공 후 백엔드 데이터 불러오기
+  const loadInitialData = async () => {
+    setIsLoading(true);
+
+    try {
+      const [foodsResponse, categoriesResponse] = await Promise.all([
+        fetch(`${API_BASE_URL}/api/foods`, {
+          method: 'GET',
+          credentials: 'include',
+        }),
+        fetch(`${API_BASE_URL}/api/categories`, {
+          method: 'GET',
+          credentials: 'include',
+        }),
+      ]);
+
+      if (!foodsResponse.ok) {
+        throw new Error('식재료 목록을 불러오지 못했습니다.');
+      }
+
+      if (!categoriesResponse.ok) {
+        throw new Error('카테고리 목록을 불러오지 못했습니다.');
+      }
+
+      const foodsData = await foodsResponse.json();
+      const categoriesData = await categoriesResponse.json();
+
+      setFoods(foodsData);
+      setCategories(categoriesData);
+      setActivePage('dashboard');
+
+    } catch (error) {
+      console.error('초기 데이터 조회 오류:', error);
+      alert(error.message || '데이터를 불러오지 못했습니다.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   // 로그아웃
-  const handleLogout = () => {
-    setActivePage('landing');
-    setShowExpiryAlert(false);
+  const handleLogout = async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/members/logout`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+
+      if (!response.ok) {
+        throw new Error('로그아웃에 실패했습니다.');
+      }
+
+      setFoods([]);
+      setCategories([]);
+      setShowExpiryAlert(false);
+      setActivePage('landing');
+
+    } catch (error) {
+      console.error('로그아웃 오류:', error);
+      alert(error.message || '로그아웃에 실패했습니다.');
+    }
   };
 
   // 메인 화면
   if (activePage === 'landing') {
     return (
         <Landing
-            onLogin={() => setActivePage('dashboard')}
+            onLogin={loadInitialData}
             onSignup={() => setActivePage('signup')}
         />
     );
@@ -50,7 +109,7 @@ function App() {
     return (
         <Landing
             initialShowLogin={true}
-            onLogin={() => setActivePage('dashboard')}
+            onLogin={loadInitialData}
             onSignup={() => setActivePage('signup')}
         />
     );
@@ -62,6 +121,19 @@ function App() {
         <Signup
             onLogin={() => setActivePage('login')}
         />
+    );
+  }
+
+  // 데이터 불러오는 중
+  if (isLoading) {
+    return (
+        <div className="app-container">
+          <main className="main-content">
+            <section className="page-content">
+              데이터를 불러오는 중입니다.
+            </section>
+          </main>
+        </div>
     );
   }
 
@@ -134,6 +206,7 @@ function App() {
                 <Inventory
                     foods={foods}
                     setFoods={setFoods}
+                    categories={categories}
                 />
             )}
 
@@ -149,7 +222,10 @@ function App() {
             <ExpiryAlert
                 foods={foods}
                 onClose={() => setShowExpiryAlert(false)}
-                onGoInventory={() => setActivePage('inventory')}
+                onGoInventory={() => {
+                  setShowExpiryAlert(false);
+                  setActivePage('inventory');
+                }}
             />
         )}
 

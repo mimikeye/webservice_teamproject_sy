@@ -6,23 +6,72 @@ function Signup({ onLogin }) {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const handleSignup = (e) => {
+    const handleSignup = async (e) => {
         e.preventDefault();
+
+        if (username.length < 4 || username.length > 20) {
+            alert('아이디는 4~20자로 입력해 주세요.');
+            return;
+        }
+
+        if (password.length < 8) {
+            alert('비밀번호는 8자 이상 입력해 주세요.');
+            return;
+        }
 
         if (password !== confirmPassword) {
             alert('비밀번호가 일치하지 않습니다.');
             return;
         }
 
-        // 추후 POST /api/members/signup API 연결
-        const signupData = {
-            username,
-            password,
-        };
+        setIsSubmitting(true);
 
-        console.log('회원가입 요청 데이터:', signupData);
-        alert('회원가입 API 연결은 추후 진행할 예정입니다.');
+        try {
+            const response = await fetch(
+                'http://localhost:8080/api/members/signup',
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        username,
+                        password,
+                    }),
+                }
+            );
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                let errorMessage = '회원가입에 실패했습니다.';
+
+                if (errorText) {
+                    try {
+                        const errorData = JSON.parse(errorText);
+                        errorMessage =
+                            errorData.message ||
+                            errorData.detail ||
+                            errorMessage;
+                    } catch {
+                        errorMessage = errorText;
+                    }
+                }
+
+                throw new Error(errorMessage);
+            }
+
+            alert('회원가입이 완료되었습니다. 로그인해 주세요.');
+            onLogin();
+
+        } catch (error) {
+            console.error('회원가입 오류:', error);
+            alert(error.message || '서버와 연결할 수 없습니다.');
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (
@@ -57,6 +106,8 @@ function Signup({ onLogin }) {
                             autoComplete="username"
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
+                            minLength={4}
+                            maxLength={20}
                             required
                         />
 
@@ -66,6 +117,7 @@ function Signup({ onLogin }) {
                             autoComplete="new-password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
+                            minLength={8}
                             required
                         />
 
@@ -78,8 +130,8 @@ function Signup({ onLogin }) {
                             required
                         />
 
-                        <button type="submit">
-                            회원가입
+                        <button type="submit" disabled={isSubmitting}>
+                            {isSubmitting ? '가입 중...' : '회원가입'}
                         </button>
                     </form>
 
