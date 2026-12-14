@@ -15,7 +15,7 @@ function Landing({ onLogin, onSignup, initialShowLogin = false }) {
 
         try {
             const loginData = new URLSearchParams();
-            loginData.append('username', username);
+            loginData.append('username', username.trim());
             loginData.append('password', password);
 
             const response = await fetch(`${API_BASE_URL}/login`, {
@@ -27,20 +27,48 @@ function Landing({ onLogin, onSignup, initialShowLogin = false }) {
                 body: loginData.toString(),
             });
 
-            // 로그인 후 실제 세션 인증 여부 확인
-            const meResponse = await fetch(
-                `${API_BASE_URL}/api/members/me`,
-                {
-                    method: 'GET',
-                    credentials: 'include',
-                }
-            );
+            const contentType = response.headers.get('content-type') || '';
+            const responseText = await response.text();
 
-            if (!meResponse.ok) {
-                throw new Error('아이디 또는 비밀번호를 확인해 주세요.');
+            console.log('[FreshKeep 로그인 응답]', {
+                status: response.status,
+                url: response.url,
+                redirected: response.redirected,
+                contentType,
+                body: responseText.slice(0, 300),
+            });
+
+            // 로그인 실패 또는 HTML 응답 확인
+            if (
+                !response.ok ||
+                !contentType.includes('application/json') ||
+                !response.url.includes('/api/members/me')
+            ) {
+                if (
+                    response.redirected &&
+                    response.url.includes('/login')
+                ) {
+                    throw new Error('아이디 또는 비밀번호를 확인해 주세요.');
+                }
+
+                throw new Error(
+                    `로그인 응답을 확인할 수 없습니다. (HTTP ${response.status})`
+                );
             }
 
-            const userData = await meResponse.json();
+            // JSON 응답 확인
+            let userData;
+
+            try {
+                userData = JSON.parse(responseText);
+            } catch (error) {
+                console.error('JSON 파싱 오류:', error);
+                throw new Error('서버 응답 형식이 올바르지 않습니다.');
+            }
+
+            if (!userData.username) {
+                throw new Error('로그인 사용자 정보를 확인할 수 없습니다.');
+            }
 
             console.log('로그인 성공:', userData);
 
