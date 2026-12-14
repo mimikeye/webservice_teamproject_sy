@@ -117,7 +117,7 @@ public class NotificationService {
     ) {
 
         boolean isRead = notificationReadRepository
-                .findByMemberIdAndFoodIdAndExpirationDate(
+                .findByMember_IdAndFood_IdAndExpirationDate(
                         memberId,
                         food.getId(),
                         food.getExpirationDate()
@@ -139,7 +139,8 @@ public class NotificationService {
     @Transactional
     public void markAsRead(Long foodId, LocalDate expirationDate) {
 
-        Long memberId = findCurrentMember().getId();
+        Member member = findCurrentMember();
+        Long memberId = member.getId();
 
         Food food = findFood(foodId, memberId);
 
@@ -151,15 +152,15 @@ public class NotificationService {
 
         NotificationRead notificationRead =
                 notificationReadRepository
-                        .findByMemberIdAndFoodIdAndExpirationDate(
+                        .findByMember_IdAndFood_IdAndExpirationDate(
                                 memberId,
                                 foodId,
                                 expirationDate
                         )
                         .orElseGet(() ->
                                 new NotificationRead(
-                                        memberId,
-                                        foodId,
+                                        member,
+                                        food,
                                         expirationDate
                                 )
                         );
