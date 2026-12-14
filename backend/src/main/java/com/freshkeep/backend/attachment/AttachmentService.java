@@ -31,8 +31,8 @@ public class AttachmentService {
     private final FoodRepository foodRepository;
     private final MemberRepository memberRepository;
 
-    private static final String UPLOAD_DIR = "uploads";
-    private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
+    private static final String UPLOAD_DIR =
+            System.getenv().getOrDefault("UPLOAD_DIR", "uploads");    private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
 
     public AttachmentService(
             AttachmentRepository attachmentRepository,
