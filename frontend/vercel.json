@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://freshkeep-backend-hapd.onrender.com/api/:path*"
+    },
+    {
+      "source": "/login",
+      "destination": "https://freshkeep-backend-hapd.onrender.com/login"
+    },
+    {
+      "source": "/uploads/:path*",
+      "destination": "https://freshkeep-backend-hapd.onrender.com/uploads/:path*"
+    }
+  ]
+}
