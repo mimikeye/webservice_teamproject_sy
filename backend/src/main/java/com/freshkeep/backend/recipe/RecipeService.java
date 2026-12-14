@@ -2,9 +2,16 @@ package com.freshkeep.backend.recipe;
 
 import com.freshkeep.backend.food.Food;
 import com.freshkeep.backend.food.FoodRepository;
+import com.freshkeep.backend.member.Member;
+import com.freshkeep.backend.member.MemberRepository;
+
 import jakarta.annotation.PostConstruct;
+import jakarta.persistence.EntityNotFoundException;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -17,10 +24,16 @@ public class RecipeService {
 
     private final RecipeRepository recipeRepository;
     private final FoodRepository foodRepository;
+    private final MemberRepository memberRepository;
 
-    public RecipeService(RecipeRepository recipeRepository, FoodRepository foodRepository) {
+    public RecipeService(
+            RecipeRepository recipeRepository,
+            FoodRepository foodRepository,
+            MemberRepository memberRepository
+    ) {
         this.recipeRepository = recipeRepository;
         this.foodRepository = foodRepository;
+        this.memberRepository = memberRepository;
     }
 
     @PostConstruct
@@ -38,11 +51,17 @@ public class RecipeService {
     }
 
     public List<RecipeResponse> getRecommendedRecipes() {
+        Long memberId = findCurrentMember().getId();
+
         LocalDate today = LocalDate.now();
         LocalDate threeDaysLater = today.plusDays(3);
 
-        List<Food> allFoods = foodRepository.findAll();
-        List<Food> expiringFoods = foodRepository.findByExpirationDateBetween(today, threeDaysLater);
+        List<Food> allFoods = foodRepository.findByMemberId(memberId);
+
+        List<Food> expiringFoods =
+                foodRepository.findByMemberIdAndExpirationDateBetween(
+                        memberId, today, threeDaysLater
+                );
 
         return recipeRepository.findAll().stream()
                 .map(recipe -> matchRecipeWithFoods(recipe, allFoods, expiringFoods))
@@ -52,14 +71,22 @@ public class RecipeService {
                 .toList();
     }
 
-    private RecipeResponse matchRecipeWithFoods(Recipe recipe, List<Food> allFoods, List<Food> expiringFoods) {
+    private RecipeResponse matchRecipeWithFoods(
+            Recipe recipe,
+            List<Food> allFoods,
+            List<Food> expiringFoods
+    ) {
         List<String> required = recipe.getIngredientList();
         List<String> matched = new ArrayList<>();
         List<String> missing = new ArrayList<>();
 
         for (String ingredient : required) {
             boolean hasIngredient = allFoods.stream()
-                    .anyMatch(food -> food.getName().contains(ingredient) || ingredient.contains(food.getName()));
+                    .anyMatch(food ->
+                            food.getName().contains(ingredient)
+                                    || ingredient.contains(food.getName())
+                    );
+
             if (hasIngredient) {
                 matched.add(ingredient);
             } else {
@@ -73,7 +100,10 @@ public class RecipeService {
 
         boolean usesExpiring = required.stream().anyMatch(ingredient ->
                 expiringFoods.stream().anyMatch(food ->
-                        food.getName().contains(ingredient) || ingredient.contains(food.getName())));
+                        food.getName().contains(ingredient)
+                                || ingredient.contains(food.getName())
+                )
+        );
 
         return new RecipeResponse(
                 recipe.getId(),
@@ -86,5 +116,19 @@ public class RecipeService {
                 matchPercentage,
                 usesExpiring
         );
+    }
+
+    private Member findCurrentMember() {
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        String username = authentication.getName();
+
+        return memberRepository.findByUsername(username)
+                .orElseThrow(() ->
+                        new EntityNotFoundException(
+                                "Member not found: " + username
+                        )
+                );
     }
 }
