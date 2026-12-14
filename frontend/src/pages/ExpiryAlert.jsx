@@ -1,4 +1,4 @@
-
+import { API_BASE_URL } from '../config';
 import { useEffect, useRef, useState } from 'react';
 import {
     Bell,
@@ -11,7 +11,6 @@ import {
 } from 'lucide-react';
 import './ExpiryAlert.css';
 
-const API_BASE_URL = 'http://localhost:8080';
 
 function getExpiryInfo(notification) {
     const today = new Date();

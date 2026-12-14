@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import {
     ArrowRight,
@@ -6,9 +5,8 @@ import {
     ImagePlus
 } from 'lucide-react';
 
+import { API_BASE_URL } from '../config';
 import './Dashboard.css';
-
-const API_BASE_URL = 'http://localhost:8080';
 
 function Dashboard({ foods, username, onGoInventory }) {
 

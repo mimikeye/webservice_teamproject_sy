@@ -1,5 +1,5 @@
-
 import { useState } from 'react';
+import { API_BASE_URL } from '../config';
 import './Landing.css';
 
 function Landing({ onLogin, onSignup, initialShowLogin = false }) {
@@ -18,7 +18,7 @@ function Landing({ onLogin, onSignup, initialShowLogin = false }) {
             loginData.append('username', username);
             loginData.append('password', password);
 
-            const response = await fetch('http://localhost:8080/login', {
+            const response = await fetch(`${API_BASE_URL}/login`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
@@ -29,7 +29,7 @@ function Landing({ onLogin, onSignup, initialShowLogin = false }) {
 
             // 로그인 후 실제 세션 인증 여부 확인
             const meResponse = await fetch(
-                'http://localhost:8080/api/members/me',
+                `${API_BASE_URL}/api/members/me`,
                 {
                     method: 'GET',
                     credentials: 'include',
