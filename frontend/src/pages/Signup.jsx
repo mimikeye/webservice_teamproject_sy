@@ -1,5 +1,5 @@
-
 import { useState } from 'react';
+import { API_BASE_URL } from '../config';
 import './Signup.css';
 
 function Signup({ onLogin }) {
@@ -30,7 +30,7 @@ function Signup({ onLogin }) {
 
         try {
             const response = await fetch(
-                'http://localhost:8080/api/members/signup',
+                `${API_BASE_URL}/api/members/signup`,
                 {
                     method: 'POST',
                     headers: {

@@ -1,4 +1,4 @@
-
+import { API_BASE_URL } from './config';
 import { useState } from 'react';
 import {
   House,
@@ -16,8 +16,6 @@ import Shopping from './pages/Shopping';
 import ExpiryAlert from './pages/ExpiryAlert';
 
 import './App.css';
-
-const API_BASE_URL = 'http://localhost:8080';
 
 function App() {
   const [activePage, setActivePage] = useState('landing');

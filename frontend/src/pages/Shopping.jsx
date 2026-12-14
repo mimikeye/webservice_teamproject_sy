@@ -1,4 +1,4 @@
-
+import { API_BASE_URL } from '../config';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
     Plus,
@@ -7,8 +7,6 @@ import {
     Trash2,
 } from 'lucide-react';
 import './Shopping.css';
-
-const API_BASE_URL = 'http://localhost:8080';
 
 // 유통기한까지 남은 날짜 계산
 function getDateInfo(expirationDate) {

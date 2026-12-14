@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { API_BASE_URL } from '../config';
 import {
     Plus,
     Search,
@@ -14,7 +15,6 @@ import {
 import { createPortal } from 'react-dom';
 import './Inventory.css';
 
-const API_BASE_URL = 'http://localhost:8080';
 const ITEMS_PER_PAGE = 5;
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ALLOWED_TYPES = ['image/jpeg', 'image/png'];
