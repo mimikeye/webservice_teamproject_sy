@@ -1,0 +1,530 @@
+
+/* ========================================
+   FreshKeep - Shopping Page
+======================================== */
+
+.shopping-page {
+    width: 100%;
+    color: var(--color-text);
+}
+
+/* Page Heading */
+
+.shopping-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 32px;
+}
+
+.shopping-heading h1 {
+    margin: 0 0 9px;
+    font-size: 30px;
+    font-weight: 700;
+    color: #252820;
+}
+
+.shopping-heading p {
+    margin: 0;
+    color: #85857c;
+    font-size: 15px;
+}
+
+.shopping-count-divider {
+    margin: 0 9px;
+    color: #b5b5aa;
+}
+
+/* Add Form */
+
+.shopping-add-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.shopping-add-form input {
+    width: 250px;
+    height: 48px;
+    padding: 0 17px;
+    border: 1px solid #e4e2d9;
+    border-radius: 12px;
+    background: white;
+    font-size: 14px;
+}
+
+.shopping-add-form input:focus {
+    border-color: var(--color-primary);
+}
+
+.shopping-add-form button {
+    height: 48px;
+    padding: 0 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: none;
+    border-radius: 24px;
+    background: var(--color-primary);
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.shopping-add-form button:hover {
+    background: var(--color-primary-dark);
+}
+
+/* Main Layout */
+
+.shopping-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 28px;
+    align-items: stretch;
+}
+
+/* Recommendation Card */
+
+.shopping-recommend-card {
+    min-width: 0;
+    padding: 28px;
+    border: 1px solid #eeece3;
+    border-radius: 18px;
+    background: white;
+    box-shadow: 0 4px 18px rgba(63, 72, 48, 0.035);
+}
+
+.shopping-card-heading {
+    margin-bottom: 20px;
+}
+
+.shopping-card-heading h2 {
+    margin: 0 0 8px;
+    font-size: 21px;
+    font-weight: 700;
+    color: #292c25;
+}
+
+.shopping-card-heading p {
+    margin: 0;
+    color: #85857c;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* Recommended Items */
+
+.recommend-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.recommend-item {
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid #f0efe9;
+}
+
+.recommend-item:last-child {
+    border-bottom: none;
+}
+
+.recommend-item-info {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.recommend-item-icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: #f0f4e7;
+    color: #56804c;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.recommend-item-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+}
+
+.recommend-item-text strong {
+    color: #303229;
+    font-size: 15px;
+    font-weight: 650;
+}
+
+.expiry-tag {
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.expiry-tag.expired {
+    background: #fce9e7;
+    color: #bd5b50;
+}
+
+.expiry-tag.today,
+.expiry-tag.soon {
+    background: #fff2d4;
+    color: #9a762c;
+}
+
+.add-to-cart-button {
+    min-width: 72px;
+    height: 38px;
+    padding: 0 17px;
+    border: none;
+    border-radius: 22px;
+    background: #edf4df;
+    color: #47743e;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.add-to-cart-button:hover {
+    background: #dcebc7;
+}
+
+.shopping-empty-recommend {
+    min-height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #99998f;
+    font-size: 14px;
+}
+
+/* Receipt */
+
+.shopping-receipt {
+    min-width: 0;
+    min-height: 430px;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #eeece3;
+    border-radius: 8px;
+    background: white;
+    box-shadow: 0 4px 18px rgba(63, 72, 48, 0.035);
+}
+
+.receipt-header {
+    text-align: center;
+}
+
+.receipt-header h2 {
+    margin: 0 0 7px;
+    color: #4b7f52;
+    font-family: Georgia, serif;
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.receipt-header p {
+    margin: 0;
+    color: #898980;
+    font-size: 12px;
+}
+
+.receipt-divider {
+    width: 100%;
+    margin: 22px 0;
+    border-top: 1px dashed #d9d8d0;
+}
+
+/* Receipt Items */
+
+.receipt-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.receipt-item {
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px dashed #eeece5;
+}
+
+.receipt-check {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid #d4d7ca;
+    border-radius: 50%;
+    background: white;
+    color: white;
+    cursor: pointer;
+}
+
+.receipt-check.checked {
+    border-color: #4b7f52;
+    background: #4b7f52;
+}
+
+.receipt-item-info {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.receipt-item-name {
+    color: #35372f;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.receipt-item-category {
+    color: #a2a197;
+    font-size: 11px;
+}
+
+.receipt-item.completed .receipt-item-name {
+    color: #aaa99f;
+    text-decoration: line-through;
+}
+
+.receipt-delete {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #aaa99f;
+    cursor: pointer;
+}
+
+.receipt-delete:hover {
+    background: #f9eeeb;
+    color: #c66d60;
+}
+
+/* Receipt Footer */
+
+.receipt-footer {
+    margin-top: auto;
+    padding-top: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #85857c;
+    font-size: 12px;
+}
+
+.receipt-footer strong {
+    color: #4b7f52;
+    font-size: 13px;
+}
+
+/* Empty Cart */
+
+.shopping-empty-cart {
+    flex: 1;
+    min-height: 240px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #aaa99f;
+    text-align: center;
+}
+
+.shopping-empty-cart svg {
+    margin-bottom: 16px;
+    color: #c6c9bb;
+}
+
+.shopping-empty-cart p {
+    margin: 0 0 8px;
+    color: #85857c;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.shopping-empty-cart span {
+    color: #aaa99f;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+    .shopping-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .shopping-receipt {
+        min-height: 380px;
+    }
+}
+
+@media (max-width: 600px) {
+    .shopping-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .shopping-heading h1 {
+        font-size: 25px;
+    }
+
+    .shopping-add-form {
+        width: 100%;
+    }
+
+    .shopping-add-form input {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .shopping-recommend-card,
+    .shopping-receipt {
+        padding: 22px 18px;
+    }
+
+    .shopping-card-heading p {
+        font-size: 12px;
+    }
+}
+
+
+
+/* ========================================
+   Shopping - Compact Layout
+======================================== */
+
+/* 페이지 제목 */
+.shopping-heading {
+    margin-bottom: 25px;
+}
+
+.shopping-heading h1 {
+    font-size: 27px;
+}
+
+.shopping-heading p {
+    font-size: 14px;
+}
+
+/* 직접 추가 */
+.shopping-add-form input {
+    width: 230px;
+    height: 43px;
+}
+
+.shopping-add-form button {
+    height: 43px;
+    padding: 0 21px;
+}
+
+/* 두 카드 간격 */
+.shopping-layout {
+    gap: 22px;
+}
+
+/* 자동 추천 카드 */
+.shopping-recommend-card {
+    padding: 23px;
+}
+
+.shopping-card-heading {
+    margin-bottom: 15px;
+}
+
+.shopping-card-heading h2 {
+    font-size: 19px;
+}
+
+.shopping-card-heading p {
+    font-size: 12px;
+}
+
+/* 추천 항목 */
+.recommend-item {
+    min-height: 66px;
+}
+
+.recommend-item-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    font-size: 17px;
+}
+
+.recommend-item-info {
+    gap: 11px;
+}
+
+.recommend-item-text strong {
+    font-size: 14px;
+}
+
+.add-to-cart-button {
+    min-width: 66px;
+    height: 34px;
+    font-size: 12px;
+}
+
+/* 영수증 카드 */
+.shopping-receipt {
+    min-height: 390px;
+    padding: 25px;
+}
+
+.receipt-header h2 {
+    font-size: 24px;
+}
+
+.receipt-header p {
+    font-size: 11px;
+}
+
+.receipt-divider {
+    margin: 18px 0;
+}
+
+/* 장바구니 항목 */
+.receipt-item {
+    min-height: 56px;
+}
+
+.receipt-item-name {
+    font-size: 13px;
+}
+
+.receipt-item-category {
+    font-size: 10px;
+}
+

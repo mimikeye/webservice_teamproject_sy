@@ -1,0 +1,346 @@
+/* 홈 화면에서만 페이지 스크롤 잠금 (모바일 제외) */
+@media (min-width: 701px) {
+    html.no-scroll,
+    body.no-scroll {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+    }
+}
+
+.dashboard {
+    position: relative;
+    width: 100%;
+    height: calc(100dvh - 76px);
+    min-height: 0;
+    overflow: hidden;
+    background: #fffaf2;
+}
+
+.dashboard-inner {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 1500px);
+    height: 100%;
+    margin: 0 auto;
+    padding: 48px 6% 20px;
+}
+
+/* 인사말 */
+.dashboard-heading {
+    margin-bottom: 35px;
+}
+
+.dashboard-heading h1 {
+    margin: 0 0 12px;
+    color: #292929;
+    font-size: clamp(28px, 2.5vw, 38px);
+    font-weight: 700;
+    letter-spacing: -1.5px;
+}
+
+.dashboard-heading h1 span {
+    color: #4b7f52;
+}
+
+.dashboard-heading p {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    color: #77736d;
+    font-size: 16px;
+}
+
+/* 통계 */
+.dashboard-stats {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    width: 78%;
+    margin-bottom: 42px;
+    padding: 8px 0 25px;
+    border-bottom: 1px solid #e9e2d7;
+}
+
+.dashboard-stat {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+    min-height: 45px;
+    border-right: 1px solid #e9e2d7;
+}
+
+.dashboard-stat:first-child {
+    justify-content: flex-start;
+}
+
+.dashboard-stat:last-child {
+    border-right: none;
+}
+
+.stat-label {
+    color: #66635d;
+    font-size: 16px;
+    white-space: nowrap;
+}
+
+.dashboard-stat strong {
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.dashboard-stat strong.total,
+.dashboard-stat strong.fresh {
+    color: #4b7f52;
+}
+
+.dashboard-stat strong.urgent {
+    color: #c18b27;
+}
+
+.dashboard-stat strong.expired {
+    color: #cf6258;
+}
+
+/* 유통기한 목록 */
+.dashboard-expiration {
+    position: relative;
+    z-index: 2;
+    width: 78%;
+}
+
+.expiration-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.expiration-heading h2 {
+    margin: 0;
+    color: #292929;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.7px;
+}
+
+.view-all-button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 4px;
+    border: none;
+    background: transparent;
+    color: #4b7f52;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.view-all-button:hover {
+    color: #355c3b;
+}
+
+.expiration-list {
+    width: 100%;
+}
+
+/* 홈 화면에는 최대 4개만 표시 */
+.expiration-row:nth-child(n + 5) {
+    display: none;
+}
+
+.expiration-row {
+    display: grid;
+    grid-template-columns: 48px minmax(90px, 1fr) minmax(100px, 1.2fr) minmax(110px, 1fr) 76px;
+    align-items: center;
+    gap: 16px;
+    min-height: 65px;
+    padding: 7px 14px;
+    border-bottom: 1px solid #eee9e0;
+}
+
+.food-thumbnail {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 12px;
+    background-color: #E8E6DF;
+    color: #A5AAA0;
+}
+
+.food-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.expiration-food-name {
+    color: #333333;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.expiration-storage,
+.expiration-date {
+    color: #77736d;
+    font-size: 15px;
+}
+
+.expiration-status {
+    justify-self: center;
+    min-width: 68px;
+    padding: 7px 10px;
+    border-radius: 30px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.expiration-status.expired {
+    background: #fbe5df;
+    color: #c95d52;
+}
+
+.expiration-status.today,
+.expiration-status.warning {
+    background: #fbefd5;
+    color: #bd861d;
+}
+
+.dashboard-empty {
+    padding: 30px 20px;
+    color: #99948b;
+    text-align: center;
+    font-size: 14px;
+}
+
+/* 작은 데스크톱 */
+@media (max-width: 1100px) {
+    .dashboard-inner {
+        padding-right: 4%;
+        padding-left: 4%;
+    }
+
+    .dashboard-stats,
+    .dashboard-expiration {
+        width: 76%;
+    }
+
+    .dashboard-stat {
+        gap: 8px;
+    }
+
+    .stat-label {
+        font-size: 14px;
+    }
+
+    .dashboard-stat strong {
+        font-size: 22px;
+    }
+
+    .expiration-row {
+        grid-template-columns: 42px minmax(70px, 1fr) minmax(80px, 1fr) minmax(90px, 1fr) 68px;
+        gap: 9px;
+    }
+
+    .expiration-food-name {
+        font-size: 14px;
+    }
+
+    .expiration-storage,
+    .expiration-date {
+        font-size: 13px;
+    }
+}
+
+/* 모바일 */
+@media (max-width: 700px) {
+    .dashboard {
+        height: auto;
+        min-height: calc(100dvh - 65px);
+        overflow: hidden;
+    }
+
+    .dashboard-inner {
+        height: auto;
+        padding: 35px 22px 30px;
+    }
+
+    .dashboard-heading {
+        margin-bottom: 25px;
+    }
+
+    .dashboard-heading h1 {
+        font-size: 26px;
+    }
+
+    .dashboard-heading p {
+        font-size: 14px;
+    }
+
+    .dashboard-stats {
+        width: 100%;
+        grid-template-columns: repeat(2, 1fr);
+        row-gap: 15px;
+        margin-bottom: 28px;
+        padding-bottom: 20px;
+    }
+
+    .dashboard-stat {
+        justify-content: flex-start;
+        border-right: none;
+    }
+
+    .stat-label {
+        font-size: 13px;
+    }
+
+    .dashboard-stat strong {
+        font-size: 21px;
+    }
+
+    .dashboard-expiration {
+        width: 100%;
+    }
+
+    .expiration-heading {
+        margin-bottom: 15px;
+    }
+
+    .expiration-heading h2 {
+        font-size: 17px;
+    }
+
+    .expiration-row {
+        grid-template-columns: 40px 1fr auto;
+        gap: 10px;
+        min-height: 62px;
+        padding: 7px 2px;
+    }
+
+    .food-thumbnail {
+        width: 38px;
+        height: 38px;
+    }
+
+    .expiration-food-name {
+        font-size: 14px;
+    }
+
+    .expiration-storage,
+    .expiration-date {
+        display: none;
+    }
+
+    .expiration-status {
+        min-width: 60px;
+        font-size: 12px;
+    }
+}

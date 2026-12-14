@@ -1,0 +1,367 @@
+
+/* ========================================
+   Signup Page
+======================================== */
+
+.signup-page {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    overflow: hidden;
+    background: #FEF9F2;
+    font-family: 'Pretendard', sans-serif;
+    isolation: isolate;
+}
+
+/* ========================================
+   Bottom Waves
+======================================== */
+
+.signup-page::before,
+.signup-page::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.signup-page::before {
+    width: 48vw;
+    height: 190px;
+    left: -8%;
+    bottom: -95px;
+    background: #789B55;
+    border-radius: 48% 55% 0 0 / 35% 45% 0 0;
+    transform: rotate(9deg);
+}
+
+.signup-page::after {
+    width: 43vw;
+    height: 115px;
+    right: -8%;
+    bottom: -65px;
+    background: #DDE9C7;
+    border-radius: 55% 45% 0 0 / 55% 40% 0 0;
+    transform: rotate(-7deg);
+}
+
+/* ========================================
+   Food Illustrations
+======================================== */
+
+.signup-ingredients {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.signup-food {
+    position: absolute;
+    object-fit: contain;
+    user-select: none;
+}
+
+.signup-food.tomato {
+    width: clamp(144px, 15.2vw, 248px);
+    top: -3%;
+    right: 13%;
+    opacity: 0.5;
+    transform: rotate(-20deg);
+}
+
+.signup-food.broccoli {
+    width: clamp(200px, 18.6vw, 324px);
+    top: 4%;
+    right: -3%;
+    opacity: 0.7;
+    transform: rotate(80deg);
+}
+
+.signup-food.apple {
+    width: clamp(100px, 11.8vw, 204px);
+    top: 33%;
+    right: 2%;
+    opacity: 0.7;
+    transform: rotate(3deg);
+}
+
+.signup-food.carrot {
+    width: clamp(90px, 9.6vw, 216px);
+    top: 50%;
+    right: 17%;
+    opacity: 0.7;
+    transform: rotate(45deg);
+}
+
+.signup-food.cheese {
+    width: clamp(144px, 16vw, 256px);
+    bottom: 1%;
+    right: 5%;
+    opacity: 0.5;
+    transform: rotate(-8deg);
+}
+
+.signup-food.onion {
+    width: clamp(128px, 14.4vw, 224px);
+    bottom: -13%;
+    right: -1%;
+    opacity: 0.8;
+    transform: rotate(12deg);
+}
+
+/* ========================================
+   Signup Content
+======================================== */
+
+.signup-content {
+    position: absolute;
+    z-index: 4;
+    left: 17%;
+    top: 8%;
+    width: 500px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.signup-logo {
+    display: block;
+    width: 460px;
+    height: auto;
+    object-fit: contain;
+    margin-bottom: 38px;
+}
+
+/* ========================================
+   Signup Panel
+======================================== */
+
+.signup-panel {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    animation: signupFadeIn 0.6s ease both;
+}
+
+.signup-panel h1 {
+    margin: 0 0 24px;
+    color: #355C3B;
+    font-size: 32px;
+    font-weight: 700;
+}
+
+/* ========================================
+   Signup Form
+======================================== */
+
+.signup-form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.signup-form input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 58px;
+    padding: 0 28px;
+    border: 2px solid #E8E5DA;
+    border-radius: 40px;
+    outline: none;
+    background: rgba(255, 255, 255, 0.55);
+    color: #333333;
+    font-family: inherit;
+    font-size: 17px;
+    transition: border-color 0.2s;
+}
+
+.signup-form input:focus {
+    border-color: #789B55;
+}
+
+.signup-form input::placeholder {
+    color: #999999;
+}
+
+/* Signup Button */
+
+.signup-form button {
+    width: 100%;
+    height: 62px;
+    margin-top: 8px;
+    border: none;
+    border-radius: 40px;
+    background: #4B7F52;
+    color: white;
+    font-family: inherit;
+    font-size: 21px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.signup-form button:hover {
+    background: #3C6B43;
+}
+
+/* Login Link */
+
+.signup-login {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 24px;
+    color: #777777;
+    font-size: 16px;
+}
+
+.signup-login button {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #557B50;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.signup-login button:hover {
+    color: #315E38;
+}
+
+.signup-login button span {
+    font-size: 23px;
+}
+
+/* Animation */
+
+@keyframes signupFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ========================================
+   Responsive
+======================================== */
+
+@media (max-width: 1000px) {
+    .signup-content {
+        left: 10%;
+        width: 50%;
+    }
+
+    .signup-logo {
+        width: 100%;
+    }
+
+    .signup-food.tomato {
+        right: 10%;
+    }
+
+    .signup-food.carrot {
+        right: 12%;
+    }
+}
+
+@media (max-width: 600px) {
+    .signup-page {
+        min-height: 100svh;
+    }
+
+    .signup-content {
+        left: 8%;
+        top: 6%;
+        width: 84%;
+    }
+
+    .signup-logo {
+        width: 100%;
+        max-width: 460px;
+        margin-bottom: 28px;
+    }
+
+    .signup-panel h1 {
+        font-size: 27px;
+        margin-bottom: 18px;
+    }
+
+    .signup-form {
+        gap: 12px;
+    }
+
+    .signup-form input {
+        height: 50px;
+        padding: 0 20px;
+        font-size: 15px;
+    }
+
+    .signup-form button {
+        height: 54px;
+        font-size: 18px;
+    }
+
+    .signup-login {
+        margin-top: 20px;
+        font-size: 14px;
+    }
+
+    .signup-login button {
+        font-size: 15px;
+    }
+
+    .signup-food.tomato {
+        width: 110px;
+        right: -5%;
+        top: 1%;
+    }
+
+    .signup-food.broccoli {
+        width: 90px;
+        right: -10%;
+        top: 17%;
+    }
+
+    .signup-food.apple {
+        width: 85px;
+        right: -8%;
+        top: 39%;
+    }
+
+    .signup-food.carrot {
+        width: 100px;
+        right: -8%;
+        top: 64%;
+    }
+
+    .signup-food.cheese {
+        width: 115px;
+        right: 0;
+        bottom: 0;
+    }
+
+    .signup-food.onion {
+        display: none;
+    }
+
+    .signup-page::before {
+        width: 65vw;
+        height: 110px;
+        bottom: -65px;
+    }
+
+    .signup-page::after {
+        width: 60vw;
+        height: 80px;
+        bottom: -50px;
+    }
+}

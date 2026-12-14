@@ -11,6 +11,7 @@ public class AttachmentResponse {
     private String contentType;
     private Long fileSize;
     private LocalDateTime createdAt;
+    private String imageUrl;
 
     public AttachmentResponse(Attachment attachment) {
         this.id = attachment.getId();
@@ -18,6 +19,7 @@ public class AttachmentResponse {
         this.contentType = attachment.getContentType();
         this.fileSize = attachment.getFileSize();
         this.createdAt = attachment.getCreatedAt();
+        this.imageUrl = "/uploads/" + attachment.getStoredName();
     }
 
     public Long getId() {
@@ -38,5 +40,9 @@ public class AttachmentResponse {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
     }
 }
