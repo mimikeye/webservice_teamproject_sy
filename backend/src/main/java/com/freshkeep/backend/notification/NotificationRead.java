@@ -1,5 +1,8 @@
 package com.freshkeep.backend.notification;
 
+import com.freshkeep.backend.food.Food;
+import com.freshkeep.backend.member.Member;
+
 import jakarta.persistence.*;
 import java.time.LocalDate;
 
@@ -18,11 +21,15 @@ public class NotificationRead {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "member_id", nullable = false)
-    private Long memberId;
+    // 회원과의 관계 (N:1)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "member_id", nullable = false)
+    private Member member;
 
-    @Column(name = "food_id", nullable = false)
-    private Long foodId;
+    // 식재료와의 관계 (N:1)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "food_id", nullable = false)
+    private Food food;
 
     @Column(name = "expiration_date", nullable = false)
     private LocalDate expirationDate;
@@ -34,12 +41,12 @@ public class NotificationRead {
     }
 
     public NotificationRead(
-            Long memberId,
-            Long foodId,
+            Member member,
+            Food food,
             LocalDate expirationDate
     ) {
-        this.memberId = memberId;
-        this.foodId = foodId;
+        this.member = member;
+        this.food = food;
         this.expirationDate = expirationDate;
         this.read = false;
     }
@@ -53,7 +60,7 @@ public class NotificationRead {
     }
 
     public Long getFoodId() {
-        return foodId;
+        return food.getId();
     }
 
     public LocalDate getExpirationDate() {
